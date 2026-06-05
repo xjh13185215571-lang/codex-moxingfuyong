@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工程资产复用工作台</title>
+    <link rel="stylesheet" href="./src/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Engineering Memory MVP</p>
+          <h1>工程资产复用工作台</h1>
+        </div>
+        <div class="topbar-metrics" aria-label="核心指标">
+          <span><strong>4</strong> 步闭环</span>
+          <span><strong>7</strong> 类工程包目录</span>
+          <span><strong>0</strong> ERP/MES 依赖</span>
+        </div>
+      </header>
+
+      <section class="workflow-band" aria-label="主流程">
+        <span>订单参数</span>
+        <span>相似模型</span>
+        <span>工程师确认</span>
+        <span>Inventor Worker</span>
+        <span>工程包归档</span>
+      </section>
+
+      <section class="workspace-grid">
+        <form id="request-form" class="panel request-panel">
+          <div class="panel-title">
+            <h2>订单参数</h2>
+            <span>生成工程请求</span>
+          </div>
+
+          <label>
+            客户名称
+            <input name="customerName" value="上海迅达项目" required>
+          </label>
+
+          <label>
+            产品型号
+            <input name="productModel" value="轿厢装饰-A" required>
+          </label>
+
+          <div class="field-row">
+            <label>
+              数量
+              <input name="quantity" type="number" min="1" value="2" required>
+            </label>
+            <label>
+              材料
+              <input name="material" value="不锈钢" required>
+            </label>
+          </div>
+
+          <div class="field-row three">
+            <label>
+              宽
+              <input name="width" type="number" value="1620" required>
+            </label>
+            <label>
+              深
+              <input name="depth" type="number" value="1400" required>
+            </label>
+            <label>
+              高
+              <input name="height" type="number" value="2400" required>
+            </label>
+          </div>
+
+          <label>
+            特殊要求
+            <textarea name="specialRequirements" rows="4">镜面板，保留标准结构</textarea>
+          </label>
+
+          <button class="primary-action" type="submit">生成匹配</button>
+        </form>
+
+        <form id="asset-form" class="panel asset-form-panel">
+          <div class="panel-title">
+            <h2>新增历史模型</h2>
+            <span>资产沉淀入口</span>
+          </div>
+
+          <label>
+            项目编号
+            <input name="projectCode" value="QP-ELEV-2026-NEW" required>
+          </label>
+
+          <div class="field-row">
+            <label>
+              型号
+              <input name="assetProductModel" value="轿厢装饰-A" required>
+            </label>
+            <label>
+              材料
+              <input name="assetMaterial" value="不锈钢" required>
+            </label>
+          </div>
+
+          <div class="field-row three">
+            <label>
+              宽
+              <input name="assetWidth" type="number" value="1650" required>
+            </label>
+            <label>
+              深
+              <input name="assetDepth" type="number" value="1450" required>
+            </label>
+            <label>
+              高
+              <input name="assetHeight" type="number" value="2400" required>
+            </label>
+          </div>
+
+          <label>
+            标签
+            <input name="assetTags" value="轿厢，镜面，沉淀">
+          </label>
+
+          <label>
+            文件名
+            <input name="assetFiles" value="new-cabin.iam, new-cabin.idw">
+          </label>
+
+          <label>
+            BOM 条目
+            <textarea name="assetBom" rows="4">purchase,SS-304-N,304不锈钢板,10,张
+packing,PK-N,装箱木箱,1,套</textarea>
+          </label>
+
+          <button class="secondary-action" type="submit">加入资产库</button>
+        </form>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>工程请求</h2>
+            <span>结构化输出目标</span>
+          </div>
+          <div id="request-summary"></div>
+        </section>
+
+        <section class="panel match-panel">
+          <div class="panel-title">
+            <h2>模型资产检索</h2>
+            <span>规则匹配 v1</span>
+          </div>
+          <div id="match-list" class="match-list"></div>
+          <button id="confirm-selection" class="secondary-action" type="button" disabled>确认复用并排队</button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>Inventor 任务</h2>
+            <span>独立 Worker</span>
+          </div>
+          <div id="job-panel"></div>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="panel-title">
+            <h2>任务历史</h2>
+            <select id="job-status-filter" aria-label="任务状态筛选">
+              <option value="all">全部</option>
+              <option value="queued">排队中</option>
+              <option value="running">执行中</option>
+              <option value="engineer_review">工程复核</option>
+              <option value="completed">已完成</option>
+              <option value="failed">失败</option>
+            </select>
+          </div>
+          <div id="history-panel" class="history-list"></div>
+        </section>
+
+        <section class="panel asset-library-panel">
+          <div class="panel-title">
+            <h2>模型资产库</h2>
+            <input id="asset-query" class="inline-input" placeholder="搜索型号、材料、标签">
+          </div>
+          <div id="asset-panel" class="asset-list"></div>
+        </section>
+
+        <section class="panel package-panel">
+          <div class="panel-title">
+            <h2>工程包清单</h2>
+            <span>归档与沉淀</span>
+          </div>
+          <div id="package-panel"></div>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
